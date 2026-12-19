@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SparkSense</title>
+<style>
+:root{--ink:#10302b;--mut:#5b7570;--bg:#f4f9f7;--card:#fff;--line:#dbe8e3;--g:#17a34a;--b:#0b7ea8;--warn:#c0392b;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--ink:#eaf5f0;--mut:#9db5ad;--bg:#0d1714;--card:#14211d;--line:#243530}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0)}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.top{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:10px 14px;z-index:5}
+.brand{font-weight:800;font-size:18px}
+select{margin-left:auto;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.cards2{grid-template-columns:1fr}}
+.cards2 .card{cursor:pointer}
+button,.btn{font:inherit;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.chip{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;margin:3px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.row{display:grid;grid-template-columns:1.3fr .7fr .7fr .5fr auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+input{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+tr.top td:first-child{font-weight:800}
+.tip{background:#eef9f2;border-left:4px solid var(--g);padding:8px 10px;border-radius:8px;font-size:14px;margin-top:8px}
+@media(prefers-color-scheme:dark){.tip{background:#13261c}}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ph span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px}
+.status{font-weight:700;padding:3px 9px;border-radius:99px;font-size:12px}
+.s-normal{background:#e3f5ec;color:#0e7a37}.s-warning{background:#fff3cd;color:#8a6d00}.s-fault{background:#fdecea;color:var(--warn)}
+.alert{background:#fdecea;border:1.5px solid var(--warn);border-radius:12px;padding:12px;margin:10px 0}
+.msgPrev{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:6px;white-space:pre-wrap}
+.hide{display:none}
+small.mut{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;z-index:9}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="top wrap" style="max-width:760px">
+  <span class="brand">⚡ SparkSense</span>
+  <select id="langSel"></select>
+</div>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+<script>
+const T={
+en:{brand:"SparkSense",tagline:"Know your power. Save your money.",home:"Household",industry:"Industrial",homeDesc:"Track appliances, estimate your bill, get saving tips.",indDesc:"Monitor machines live with 3-phase sensors and auto alerts.",add:"Add appliance",cost:"Cost",month:"/month",units:"units",highest:"Highest usage",tip:"Saving tip",alert:"Machine Alert",notify:"Notify mechanic",normal:"Normal",warning:"Warning",fault:"Fault",back:"Back",offline:"Works offline — your data is saved on this device.",live:"Live sensor (simulated)",machine:"Machine",mechanic:"Mechanic",sent:"Message preview to mechanic",tipText:h=>`Reduce ${h.n} by 1h/day to save about ₹${h.s}/month.`,alertText:m=>`⚠ Abnormal current detected on ${m.n}. Phase imbalance / overload. Please check soon.`,msgText:m=>`[SparkSense Alert]\nMachine: ${m.n}\nIssue: Overload / phase imbalance\nTime: ${new Date().toLocaleTimeString()}\nPlease inspect the machine.`},
+ta:{brand:"ஸ்பார்க்சென்ஸ்",tagline:"உங்கள் மின் பயன்பாட்டை அறியுங்கள். பணத்தை சேமியுங்கள்.",home:"வீடு",industry:"தொழிற்சாலை",homeDesc:"உபகரணங்களைக் கண்காணித்து, பில் மதிப்பிடவும்.",indDesc:"3-பேஸ் சென்சார் மூலம் இயந்திரங்களை நேரடியாகக் கண்காணிக்கவும்.",add:"உபகரணம் சேர்",cost:"செலவு",month:"/மாதம்",units:"யூனிட்கள்",highest:"அதிக பயன்பாடு",tip:"சேமிப்பு குறிப்பு",alert:"இயந்திர எச்சரிக்கை",notify:"மெக்கானிக்கிற்கு அறிவிக்கவும்",normal:"சாதாரணம்",warning:"எச்சரிக்கை",fault:"பிழை",back:"பின்",offline:"ஆஃப்லைனில் வேலை செய்யும் — தரவு இந்த சாதனத்தில் சேமிக்கப்படுகிறது.",live:"நேரடி சென்சார் (உருவகப்படுத்தப்பட்டது)",machine:"இயந்திரம்",mechanic:"மெக்கானிக்",sent:"மெக்கானிக்கிற்கான செய்தி முன்னோட்டம்",tipText:h=>`${h.n} ஐ தினமும் 1 மணி நேரம் குறைத்தால் மாதம் ₹${h.s} சேமிக்கலாம்.`,alertText:m=>`⚠ ${m.n} இல் அசாதாரண மின்னோட்டம். சரிபார்க்கவும்.`,msgText:m=>`[ஸ்பார்க்சென்ஸ் எச்சரிக்கை]\nஇயந்திரம்: ${m.n}\nபிரச்சனை: ஓவர்லோட்\nநேரம்: ${new Date().toLocaleTimeString()}`},
+hi:{brand:"स्पार्कसेंस",tagline:"अपनी बिजली जानें। पैसे बचाएं।",home:"घर",industry:"उद्योग",homeDesc:"उपकरणों को ट्रैक करें, बिल का अनुमान लगाएं।",indDesc:"3-फेज सेंसर से मशीनों की निगरानी करें।",add:"उपकरण जोड़ें",cost:"लागत",month:"/माह",units:"यूनिट",highest:"सबसे ज़्यादा उपयोग",tip:"बचत सुझाव",alert:"मशीन चेतावनी",notify:"मैकेनिक को सूचित करें",normal:"सामान्य",warning:"चेतावनी",fault:"खराबी",back:"वापस",offline:"ऑफ़लाइन काम करता है — डेटा इसी डिवाइस में सेव है।",live:"लाइव सेंसर (सिमुलेटेड)",machine:"मशीन",mechanic:"मैकेनिक",sent:"मैकेनिक को संदेश पूर्वावलोकन",tipText:h=>`${h.n} को रोज़ 1 घंटा कम करें, ₹${h.s}/माह बचेगा।`,alertText:m=>`⚠ ${m.n} में असामान्य करंट। जांच करें।`,msgText:m=>`[स्पार्कसेंस अलर्ट]\nमशीन: ${m.n}\nसमस्या: ओवरलोड\nसमय: ${new Date().toLocaleTimeString()}`},
+te:{brand:"స్పార్క్‌సెన్స్",tagline:"మీ విద్యుత్ వాడకాన్ని తెలుసుకోండి.",home:"ఇల్లు",industry:"పరిశ్రమ",homeDesc:"ఉపకరణాలను ట్రాక్ చేయండి, బిల్లు అంచనా వేయండి.",indDesc:"3-ఫేజ్ సెన్సార్లతో మెషీన్లను లైవ్‌గా చూడండి.",add:"ఉపకరణం జోడించు",cost:"ఖర్చు",month:"/నెల",units:"యూనిట్లు",highest:"అధిక వినియోగం",tip:"ఆదా చిట్కా",alert:"మెషీన్ అలర్ట్",notify:"మెకానిక్‌కు తెలియజేయి",normal:"సాధారణం",warning:"హెచ్చరిక",fault:"లోపం",back:"వెనుకకు",offline:"ఆఫ్‌లైన్‌లో పనిచేస్తుంది.",live:"లైవ్ సెన్సార్ (అనుకరణ)",machine:"మెషీన్",mechanic:"మెకానిక్",sent:"మెకానిక్‌కు సందేశం",tipText:h=>`${h.n} ను రోజూ 1 గంట తగ్గించండి, ₹${h.s}/నెల ఆదా.`,alertText:m=>`⚠ ${m.n}లో అసాధారణ కరెంట్.`,msgText:m=>`[స్పార్క్‌సెన్స్ అలర్ట్]\nమెషీన్: ${m.n}\nసమయం: ${new Date().toLocaleTimeString()}`},
+ml:{brand:"സ്പാർക്‌സെൻസ്",tagline:"നിങ്ങളുടെ വൈദ്യുതി അറിയുക.",home:"വീട്",industry:"വ്യവസായം",homeDesc:"ഉപകരണങ്ങൾ ട്രാക്ക് ചെയ്യുക, ബിൽ കണക്കാക്കുക.",indDesc:"3-ഫേസ് സെൻസറുകൾ ഉപയോഗിച്ച് മെഷീനുകൾ നിരീക്ഷിക്കുക.",add:"ഉപകരണം ചേർക്കുക",cost:"ചെലവ്",month:"/മാസം",units:"യൂണിറ്റുകൾ",highest:"ഏറ്റവും കൂടുതൽ ഉപയോഗം",tip:"സമ്പാദ്യ നുറുങ്ങ്",alert:"മെഷീൻ അലർട്ട്",notify:"മെക്കാനിക്കിനെ അറിയിക്കുക",normal:"സാധാരണം",warning:"മുന്നറിയിപ്പ്",fault:"തകരാറ്",back:"തിരികെ",offline:"ഓഫ്‌ലൈനിൽ പ്രവർത്തിക്കും.",live:"ലൈവ് സെൻസർ (അനുകരണം)",machine:"മെഷീൻ",mechanic:"മെക്കാനിക്ക്",sent:"മെക്കാനിക്കിന് സന്ദേശം",tipText:h=>`${h.n} ദിവസവും 1 മണിക്കൂർ കുറയ്ക്കൂ, ₹${h.s}/മാസം ലാഭിക്കാം.`,alertText:m=>`⚠ ${m.n}ൽ അസാധാരണ കറന്റ്.`,msgText:m=>`[സ്പാർക്‌സെൻസ് അലർട്ട്]\nമെഷീൻ: ${m.n}\nസമയം: ${new Date().toLocaleTimeString()}`},
+kn:{brand:"ಸ್ಪಾರ್ಕ್‌ಸೆನ್ಸ್",tagline:"ನಿಮ್ಮ ವಿದ್ಯುತ್ ಬಳಕೆ ತಿಳಿಯಿರಿ.",home:"ಮನೆ",industry:"ಉದ್ಯಮ",homeDesc:"ಉಪಕರಣಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ, ಬಿಲ್ ಅಂದಾಜಿಸಿ.",indDesc:"3-ಫೇಸ್ ಸೆನ್ಸಾರ್‌ಗಳಿಂದ ಯಂತ್ರಗಳ ಮೇಲ್ವಿಚಾರಣೆ.",add:"ಉಪಕರಣ ಸೇರಿಸಿ",cost:"ವೆಚ್ಚ",month:"/ತಿಂಗಳು",units:"ಯೂನಿಟ್‌ಗಳು",highest:"ಹೆಚ್ಚು ಬಳಕೆ",tip:"ಉಳಿತಾಯ ಸಲಹೆ",alert:"ಯಂತ್ರ ಎಚ್ಚರಿಕೆ",notify:"ಮೆಕ್ಯಾನಿಕ್‌ಗೆ ತಿಳಿಸಿ",normal:"ಸಾಮಾನ್ಯ",warning:"ಎಚ್ಚರಿಕೆ",fault:"ದೋಷ",back:"ಹಿಂದೆ",offline:"ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.",live:"ಲೈವ್ ಸೆನ್ಸಾರ್ (ಅನುಕರಣೆ)",machine:"ಯಂತ್ರ",mechanic:"ಮೆಕ್ಯಾನಿಕ್",sent:"ಮೆಕ್ಯಾನಿಕ್‌ಗೆ ಸಂದೇಶ",tipText:h=>`${h.n} ಅನ್ನು ದಿನಕ್ಕೆ 1 ಗಂಟೆ ಕಡಿಮೆ ಮಾಡಿ, ₹${h.s}/ತಿಂಗಳು ಉಳಿತಾಯ.`,alertText:m=>`⚠ ${m.n}ನಲ್ಲಿ ಅಸಹಜ ಕರೆಂಟ್.`,msgText:m=>`[ಸ್ಪಾರ್ಕ್‌ಸೆನ್ಸ್ ಅಲರ್ಟ್]\nಯಂತ್ರ: ${m.n}\nಸಮಯ: ${new Date().toLocaleTimeString()}`},
+de:{brand:"SparkSense",tagline:"Kenne deinen Stromverbrauch. Spare Geld.",home:"Haushalt",industry:"Industrie",homeDesc:"Geräte verfolgen, Rechnung schätzen, Tipps erhalten.",indDesc:"Maschinen live mit 3-Phasen-Sensoren überwachen.",add:"Gerät hinzufügen",cost:"Kosten",month:"/Monat",units:"Einheiten",highest:"Höchster Verbrauch",tip:"Spartipp",alert:"Maschinenalarm",notify:"Mechaniker benachrichtigen",normal:"Normal",warning:"Warnung",fault:"Fehler",back:"Zurück",offline:"Funktioniert offline — Daten lokal gespeichert.",live:"Live-Sensor (simuliert)",machine:"Maschine",mechanic:"Mechaniker",sent:"Nachrichtenvorschau an Mechaniker",tipText:h=>`Reduziere ${h.n} um 1 Std/Tag, spart ca. ₹${h.s}/Monat.`,alertText:m=>`⚠ Ungewöhnlicher Strom bei ${m.n} erkannt.`,msgText:m=>`[SparkSense Alarm]\nMaschine: ${m.n}\nZeit: ${new Date().toLocaleTimeString()}`},
+ja:{brand:"スパークセンス",tagline:"電力を知り、お金を節約。",home:"家庭",industry:"産業",homeDesc:"家電を記録し、料金を見積もります。",indDesc:"三相センサーで機械をリアルタイム監視。",add:"家電を追加",cost:"コスト",month:"/月",units:"ユニット",highest:"最大消費",tip:"節約のヒント",alert:"機械アラート",notify:"技術者に通知",normal:"正常",warning:"警告",fault:"故障",back:"戻る",offline:"オフラインで動作し、データは端末に保存されます。",live:"ライブセンサー（シミュレーション）",machine:"機械",mechanic:"技術者",sent:"技術者へのメッセージ",tipText:h=>`${h.n}を1日1時間減らすと月約₹${h.s}節約。`,alertText:m=>`⚠ ${m.n}で異常な電流を検出。`,msgText:m=>`[SparkSenseアラート]\n機械: ${m.n}\n時間: ${new Date().toLocaleTimeString()}`},
+es:{brand:"SparkSense",tagline:"Conoce tu consumo. Ahorra dinero.",home:"Hogar",industry:"Industria",homeDesc:"Rastrea electrodomésticos, estima tu factura.",indDesc:"Monitorea máquinas en vivo con sensores trifásicos.",add:"Agregar electrodoméstico",cost:"Costo",month:"/mes",units:"unidades",highest:"Mayor consumo",tip:"Consejo de ahorro",alert:"Alerta de máquina",notify:"Notificar al mecánico",normal:"Normal",warning:"Advertencia",fault:"Falla",back:"Atrás",offline:"Funciona sin conexión — datos guardados localmente.",live:"Sensor en vivo (simulado)",machine:"Máquina",mechanic:"Mecánico",sent:"Vista previa del mensaje al mecánico",tipText:h=>`Reduce ${h.n} 1h/día, ahorra ~₹${h.s}/mes.`,alertText:m=>`⚠ Corriente anormal detectada en ${m.n}.`,msgText:m=>`[Alerta SparkSense]\nMáquina: ${m.n}\nHora: ${new Date().toLocaleTimeString()}`},
+zh:{brand:"SparkSense",tagline:"了解用电，省钱省心。",home:"家庭",industry:"工业",homeDesc:"追踪电器用电，估算账单。",indDesc:"通过三相传感器实时监控机器。",add:"添加电器",cost:"费用",month:"/月",units:"度",highest:"用电最高",tip:"省电建议",alert:"机器警报",notify:"通知维修员",normal:"正常",warning:"警告",fault:"故障",back:"返回",offline:"离线可用，数据保存在本设备。",live:"实时传感器（模拟）",machine:"机器",mechanic:"维修员",sent:"发送给维修员的消息预览",tipText:h=>`每天减少${h.n}使用1小时，约省₹${h.s}/月。`,alertText:m=>`⚠ ${m.n} 检测到异常电流。`,msgText:m=>`[SparkSense 警报]\n机器: ${m.n}\n时间: ${new Date().toLocaleTimeString()}`},
+ar:{brand:"سبارك سينس",tagline:"اعرف استهلاكك ووفّر المال.",home:"المنزل",industry:"الصناعة",homeDesc:"تتبع الأجهزة وتقدير الفاتورة.",indDesc:"راقب الآلات مباشرة بأجهزة استشعار ثلاثية الطور.",add:"إضافة جهاز",cost:"التكلفة",month:"/شهر",units:"وحدات",highest:"الأعلى استهلاكًا",tip:"نصيحة توفير",alert:"تنبيه آلة",notify:"إبلاغ الفني",normal:"طبيعي",warning:"تحذير",fault:"عطل",back:"رجوع",offline:"يعمل دون اتصال — تُحفظ البيانات على جهازك.",live:"حساس مباشر (محاكاة)",machine:"آلة",mechanic:"فني",sent:"معاينة الرسالة إلى الفني",tipText:h=>`قلل ${h.n} ساعة واحدة يوميًا، وفّر حوالي ₹${h.s}/شهر.`,alertText:m=>`⚠ تيار غير طبيعي في ${m.n}.`,msgText:m=>`[تنبيه سبارك سينس]\nالآلة: ${m.n}\nالوقت: ${new Date().toLocaleTimeString()}`},
+ru:{brand:"SparkSense",tagline:"Знай свой расход — экономь деньги.",home:"Дом",industry:"Производство",homeDesc:"Отслеживайте приборы, оценивайте счёт.",indDesc:"Мониторинг станков с трёхфазными датчиками.",add:"Добавить прибор",cost:"Стоимость",month:"/мес",units:"единиц",highest:"Наибольший расход",tip:"Совет по экономии",alert:"Тревога станка",notify:"Уведомить механика",normal:"Норма",warning:"Предупреждение",fault:"Неисправность",back:"Назад",offline:"Работает офлайн — данные хранятся локально.",live:"Датчик в реальном времени (симуляция)",machine:"Станок",mechanic:"Механик",sent:"Превью сообщения механику",tipText:h=>`Сократите ${h.n} на 1ч/день, экономия ~₹${h.s}/мес.`,alertText:m=>`⚠ Аномальный ток на ${m.n}.`,msgText:m=>`[Тревога SparkSense]\nСтанок: ${m.n}\nВремя: ${new Date().toLocaleTimeString()}`},
+fr:{brand:"SparkSense",tagline:"Connaissez votre consommation. Économisez.",home:"Maison",industry:"Industrie",homeDesc:"Suivez vos appareils, estimez votre facture.",indDesc:"Surveillez les machines avec des capteurs triphasés.",add:"Ajouter un appareil",cost:"Coût",month:"/mois",units:"unités",highest:"Consommation la plus élevée",tip:"Conseil d'économie",alert:"Alerte machine",notify:"Prévenir le mécanicien",normal:"Normal",warning:"Avertissement",fault:"Défaut",back:"Retour",offline:"Fonctionne hors ligne — données sauvegardées localement.",live:"Capteur en direct (simulé)",machine:"Machine",mechanic:"Mécanicien",sent:"Aperçu du message au mécanicien",tipText:h=>`Réduisez ${h.n} d'1h/jour, économisez ~₹${h.s}/mois.`,alertText:m=>`⚠ Courant anormal détecté sur ${m.n}.`,msgText:m=>`[Alerte SparkSense]\nMachine: ${m.n}\nHeure: ${new Date().toLocaleTimeString()}`},
+bn:{brand:"স্পার্কসেন্স",tagline:"আপনার বিদ্যুৎ ব্যবহার জানুন, টাকা বাঁচান।",home:"বাড়ি",industry:"শিল্প",homeDesc:"যন্ত্রপাতি ট্র্যাক করুন, বিল অনুমান করুন।",indDesc:"থ্রি-ফেজ সেন্সর দিয়ে মেশিন লাইভ মনিটর করুন।",add:"যন্ত্র যোগ করুন",cost:"খরচ",month:"/মাস",units:"ইউনিট",highest:"সর্বোচ্চ ব্যবহার",tip:"সাশ্রয়ের টিপ",alert:"মেশিন সতর্কতা",notify:"মেকানিককে জানান",normal:"স্বাভাবিক",warning:"সতর্কতা",fault:"ত্রুটি",back:"পেছনে",offline:"অফলাইনে কাজ করে — ডেটা এই ডিভাইসে সংরক্ষিত।",live:"লাইভ সেন্সর (সিমুলেটেড)",machine:"মেশিন",mechanic:"মেকানিক",sent:"মেকানিককে বার্তার প্রিভিউ",tipText:h=>`${h.n} প্রতিদিন ১ ঘণ্টা কমান, মাসে প্রায় ₹${h.s} সাশ্রয়।`,alertText:m=>`⚠ ${m.n} তে অস্বাভাবিক কারেন্ট শনাক্ত হয়েছে।`,msgText:m=>`[স্পার্কসেন্স সতর্কতা]\nমেশিন: ${m.n}\nসময়: ${new Date().toLocaleTimeString()}`},
+pt:{brand:"SparkSense",tagline:"Conheça seu consumo. Economize dinheiro.",home:"Casa",industry:"Indústria",homeDesc:"Rastreie aparelhos, estime sua conta.",indDesc:"Monitore máquinas ao vivo com sensores trifásicos.",add:"Adicionar aparelho",cost:"Custo",month:"/mês",units:"unidades",highest:"Maior consumo",tip:"Dica de economia",alert:"Alerta de máquina",notify:"Notificar mecânico",normal:"Normal",warning:"Aviso",fault:"Falha",back:"Voltar",offline:"Funciona offline — dados salvos neste dispositivo.",live:"Sensor ao vivo (simulado)",machine:"Máquina",mechanic:"Mecânico",sent:"Prévia da mensagem ao mecânico",tipText:h=>`Reduza ${h.n} em 1h/dia, economize ~₹${h.s}/mês.`,alertText:m=>`⚠ Corrente anormal detectada em ${m.n}.`,msgText:m=>`[Alerta SparkSense]\nMáquina: ${m.n}\nHora: ${new Date().toLocaleTimeString()}`},
+ur:{brand:"سپارک سینس",tagline:"اپنی بجلی کی کھپت جانیں، پیسے بچائیں۔",home:"گھر",industry:"صنعت",homeDesc:"آلات کو ٹریک کریں، بل کا تخمینہ لگائیں۔",indDesc:"تھری فیز سینسرز سے مشینوں کی نگرانی کریں۔",add:"آلہ شامل کریں",cost:"لاگت",month:"/ماہ",units:"یونٹس",highest:"سب سے زیادہ استعمال",tip:"بچت کی تجویز",alert:"مشین الرٹ",notify:"مکینک کو مطلع کریں",normal:"نارمل",warning:"انتباہ",fault:"خرابی",back:"واپس",offline:"آف لائن کام کرتا ہے — ڈیٹا اسی ڈیوائس پر محفوظ ہے۔",live:"لائیو سینسر (نقلی)",machine:"مشین",mechanic:"مکینک",sent:"مکینک کو پیغام کا پیش منظر",tipText:h=>`${h.n} روزانہ 1 گھنٹہ کم کریں، ماہانہ تقریباً ₹${h.s} بچت۔`,alertText:m=>`⚠ ${m.n} میں غیر معمولی کرنٹ۔`,msgText:m=>`[سپارک سینس الرٹ]\nمشین: ${m.n}\nوقت: ${new Date().toLocaleTimeString()}`},
+id:{brand:"SparkSense",tagline:"Kenali pemakaian listrik Anda. Hemat uang.",home:"Rumah",industry:"Industri",homeDesc:"Lacak perangkat, perkirakan tagihan Anda.",indDesc:"Pantau mesin secara langsung dengan sensor 3-fase.",add:"Tambah perangkat",cost:"Biaya",month:"/bulan",units:"unit",highest:"Pemakaian tertinggi",tip:"Tips hemat",alert:"Peringatan mesin",notify:"Beri tahu mekanik",normal:"Normal",warning:"Peringatan",fault:"Gangguan",back:"Kembali",offline:"Berfungsi offline — data tersimpan di perangkat ini.",live:"Sensor langsung (simulasi)",machine:"Mesin",mechanic:"Mekanik",sent:"Pratinjau pesan ke mekanik",tipText:h=>`Kurangi ${h.n} 1 jam/hari, hemat ~₹${h.s}/bulan.`,alertText:m=>`⚠ Arus tidak normal terdeteksi pada ${m.n}.`,msgText:m=>`[Peringatan SparkSense]\nMesin: ${m.n}\nWaktu: ${new Date().toLocaleTimeString()}`}
+};
+const LN={en:"English",ta:"தமிழ்",hi:"हिन्दी",te:"తెలుగు",ml:"മലయാളം",kn:"ಕನ್ನಡ",de:"Deutsch",ja:"日本語",es:"Español",zh:"中文",ar:"العربية",ru:"Русский",fr:"Français",bn:"বাংলা",pt:"Português",ur:"اردو",id:"Indonesia"};
+const EXTRA={
+en:{ai:"AI Energy Assistant",aiPh:"Ask how to cut your bill…",aiWelcome:"Ask me anything — e.g. \"how can I save more?\" or \"explain my top cost\".",custom:"Add your own",name:"Name",watts:"Watts",hours:"Hours/day",qty:"Qty",threshold:"Safe current limit (A)",addBtn:"Add",send:"Send",thinking:"Thinking…",offMode:"(offline tip, no AI connected)"},
+ta:{ai:"AI மின்சக்தி உதவியாளர்",aiPh:"பில் குறைக்க எப்படி எனக் கேளுங்கள்…",aiWelcome:"எதுவும் கேளுங்கள் — எ.கா. \"எப்படி அதிகம் சேமிக்கலாம்?\"",custom:"சொந்தமாக சேர்க்க",name:"பெயர்",watts:"வாட்ஸ்",hours:"மணி/நாள்",qty:"எண்ணிக்கை",threshold:"பாதுகாப்பான மின்னோட்ட வரம்பு (A)",addBtn:"சேர்",send:"அனுப்பு",thinking:"யோசிக்கிறது…",offMode:"(ஆஃப்லைன் குறிப்பு)"},
+hi:{ai:"AI ऊर्जा सहायक",aiPh:"बिल कैसे कम करें पूछें…",aiWelcome:"कुछ भी पूछें — जैसे \"कैसे बचत करूं?\"",custom:"अपना जोड़ें",name:"नाम",watts:"वाट",hours:"घंटे/दिन",qty:"मात्रा",threshold:"सुरक्षित करंट सीमा (A)",addBtn:"जोड़ें",send:"भेजें",thinking:"सोच रहा है…",offMode:"(ऑफ़लाइन सुझाव)"},
+te:{ai:"AI ఎనర్జీ అసిస్టెంట్",aiPh:"బిల్లు ఎలా తగ్గించాలో అడగండి…",aiWelcome:"ఏదైనా అడగండి — ఉదా. \"ఎలా ఆదా చేయాలి?\"",custom:"మీ సొంతం జోడించండి",name:"పేరు",watts:"వాట్స్",hours:"గంటలు/రోజు",qty:"సంఖ్య",threshold:"సురక్షిత కరెంట్ పరిమితి (A)",addBtn:"జోడించు",send:"పంపు",thinking:"ఆలోచిస్తోంది…",offMode:"(ఆఫ్‌లైన్ చిట్కా)"},
+ml:{ai:"AI എനർജി അസിസ്റ്റന്റ്",aiPh:"ബിൽ എങ്ങനെ കുറക്കാം ചോദിക്കൂ…",aiWelcome:"എന്തും ചോദിക്കൂ — ഉദാ. \"എങ്ങനെ ലാഭിക്കാം?\"",custom:"സ്വന്തം ചേർക്കുക",name:"പേര്",watts:"വാട്ട്സ്",hours:"മണിക്കൂർ/ദിവസം",qty:"എണ്ണം",threshold:"സുരക്ഷിത കറന്റ് പരിധി (A)",addBtn:"ചേർക്കുക",send:"അയയ്ക്കുക",thinking:"ചിന്തിക്കുന്നു…",offMode:"(ഓഫ്‌ലൈൻ ടിപ്പ്)"},
+kn:{ai:"AI ಎನರ್ಜಿ ಸಹಾಯಕ",aiPh:"ಬಿಲ್ ಕಡಿಮೆ ಮಾಡುವುದು ಹೇಗೆ ಕೇಳಿ…",aiWelcome:"ಏನು ಬೇಕಾದರೂ ಕೇಳಿ — ಉದಾ. \"ಹೇಗೆ ಉಳಿಸಲಿ?\"",custom:"ನಿಮ್ಮದೇ ಸೇರಿಸಿ",name:"ಹೆಸರು",watts:"ವಾಟ್ಸ್",hours:"ಗಂಟೆ/ದಿನ",qty:"ಸಂಖ್ಯೆ",threshold:"ಸುರಕ್ಷಿತ ಕರೆಂಟ್ ಮಿತಿ (A)",addBtn:"ಸೇರಿಸಿ",send:"ಕಳುಹಿಸಿ",thinking:"ಯೋಚಿಸುತ್ತಿದೆ…",offMode:"(ಆಫ್‌ಲೈನ್ ಸಲಹೆ)"},
+de:{ai:"KI-Energieassistent",aiPh:"Frag, wie du sparen kannst…",aiWelcome:"Frag alles — z.B. \"Wie spare ich mehr?\"",custom:"Eigenes hinzufügen",name:"Name",watts:"Watt",hours:"Std/Tag",qty:"Anzahl",threshold:"Sicherer Stromgrenzwert (A)",addBtn:"Hinzufügen",send:"Senden",thinking:"Denkt nach…",offMode:"(Offline-Tipp)"},
+ja:{ai:"AIエネルギーアシスタント",aiPh:"節約方法を聞いてみて…",aiWelcome:"何でも聞いてください。",custom:"独自に追加",name:"名前",watts:"ワット",hours:"時間/日",qty:"数量",threshold:"安全電流限度 (A)",addBtn:"追加",send:"送信",thinking:"考え中…",offMode:"（オフラインのヒント）"},
+es:{ai:"Asistente de energía IA",aiPh:"Pregunta cómo ahorrar…",aiWelcome:"Pregunta lo que quieras.",custom:"Agregar propio",name:"Nombre",watts:"Vatios",hours:"Horas/día",qty:"Cantidad",threshold:"Límite de corriente seguro (A)",addBtn:"Agregar",send:"Enviar",thinking:"Pensando…",offMode:"(consejo sin conexión)"},
+zh:{ai:"AI节能助手",aiPh:"问问如何省电费…",aiWelcome:"随便问我，比如\"怎样更省钱？\"",custom:"添加自定义",name:"名称",watts:"瓦特",hours:"小时/天",qty:"数量",threshold:"安全电流限值 (A)",addBtn:"添加",send:"发送",thinking:"思考中…",offMode:"（离线提示）"},
+ar:{ai:"مساعد الطاقة الذكي",aiPh:"اسأل كيف توفر…",aiWelcome:"اسأل أي شيء.",custom:"إضافة خاصة بك",name:"الاسم",watts:"واط",hours:"ساعات/يوم",qty:"الكمية",threshold:"حد التيار الآمن (A)",addBtn:"إضافة",send:"إرسال",thinking:"يفكر…",offMode:"(نصيحة دون اتصال)"},
+ru:{ai:"ИИ-помощник по энергии",aiPh:"Спросите, как сэкономить…",aiWelcome:"Спрашивайте что угодно.",custom:"Добавить своё",name:"Название",watts:"Ватт",hours:"Часов/день",qty:"Кол-во",threshold:"Безопасный предел тока (A)",addBtn:"Добавить",send:"Отправить",thinking:"Думает…",offMode:"(офлайн-совет)"},
+fr:{ai:"Assistant énergie IA",aiPh:"Demandez comment économiser…",aiWelcome:"Demandez-moi n'importe quoi.",custom:"Ajouter le vôtre",name:"Nom",watts:"Watts",hours:"Heures/jour",qty:"Qté",threshold:"Limite de courant sûre (A)",addBtn:"Ajouter",send:"Envoyer",thinking:"Réflexion…",offMode:"(conseil hors ligne)"},
+bn:{ai:"AI এনার্জি সহায়ক",aiPh:"বিল কমানোর উপায় জিজ্ঞাসা করুন…",aiWelcome:"যেকোনো কিছু জিজ্ঞাসা করুন।",custom:"নিজের যোগ করুন",name:"নাম",watts:"ওয়াট",hours:"ঘণ্টা/দিন",qty:"সংখ্যা",threshold:"নিরাপদ কারেন্ট সীমা (A)",addBtn:"যোগ করুন",send:"পাঠান",thinking:"ভাবছে…",offMode:"(অফলাইন টিপ)"},
+pt:{ai:"Assistente de energia IA",aiPh:"Pergunte como economizar…",aiWelcome:"Pergunte qualquer coisa.",custom:"Adicionar o seu",name:"Nome",watts:"Watts",hours:"Horas/dia",qty:"Qtd",threshold:"Limite de corrente seguro (A)",addBtn:"Adicionar",send:"Enviar",thinking:"Pensando…",offMode:"(dica offline)"},
+ur:{ai:"AI توانائی معاون",aiPh:"بل کم کرنے کا طریقہ پوچھیں…",aiWelcome:"کچھ بھی پوچھیں۔",custom:"اپنا شامل کریں",name:"نام",watts:"واٹ",hours:"گھنٹے/دن",qty:"تعداد",threshold:"محفوظ کرنٹ حد (A)",addBtn:"شامل کریں",send:"بھیجیں",thinking:"سوچ رہا ہے…",offMode:"(آف لائن تجویز)"},
+id:{ai:"Asisten Energi AI",aiPh:"Tanyakan cara menghemat…",aiWelcome:"Tanyakan apa saja.",custom:"Tambah milik sendiri",name:"Nama",watts:"Watt",hours:"Jam/hari",qty:"Jml",threshold:"Batas arus aman (A)",addBtn:"Tambah",send:"Kirim",thinking:"Berpikir…",offMode:"(tips offline)"}
+};
+Object.keys(EXTRA).forEach(k=>Object.assign(T[k]||(T[k]={}),EXTRA[k]));
+let lang=localStorage.getItem('ss_lang')||'en';
+let view=location.hash.replace('#','')||'';
+const $=id=>document.getElementById(id);
+const t=k=>T[lang][k]||T.en[k];
+const sel=$('langSel');
+Object.keys(LN).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=LN[k];sel.appendChild(o)});
+sel.value=lang;
+sel.onchange=()=>{lang=sel.value;localStorage.setItem('ss_lang',lang);render()};
+window.onhashchange=()=>{view=location.hash.replace('#','')||'';render()};
+function toast(m){const e=$('toast');e.textContent=m;e.className='show';setTimeout(()=>e.className='',2500)}
+
+/* ---------- HUB ---------- */
+function hub(){
+  return `<div class="card"><h2>${t('brand')}</h2><p>${t('tagline')}</p><small class="mut">${t('offline')}</small></div>
+  <div class="cards2">
+    <a href="#home" class="card"><h3>🏠 ${t('home')}</h3><p>${t('homeDesc')}</p></a>
+    <a href="#industry" class="card"><h3>🏭 ${t('industry')}</h3><p>${t('indDesc')}</p></a>
+  </div>`;
+}
+
+/* ---------- HOUSEHOLD ---------- */
+const PRESET=[{n:'Fan',w:75},{n:'Fridge',w:150},{n:'AC',w:1500},{n:'TV',w:120},{n:'Washing Machine',w:500},{n:'Water Heater',w:2000},{n:'Light',w:60}];
+let appl=JSON.parse(localStorage.getItem('ss_appl')||'[]');
+let liveOn=JSON.parse(localStorage.getItem('ss_live')||'false');
+let liveTimer=null;
+function saveAppl(){localStorage.setItem('ss_appl',JSON.stringify(appl))}
+function addAppl(p){appl.push({name:p.n,watts:p.w,hours:2,qty:1});saveAppl();render()}
+function tariff(){return 7}
+function hRows(){return appl.map(a=>({...a,kwh:a.watts*a.hours*a.qty*30/1000,cost:a.watts*a.hours*a.qty*30/1000*tariff()})).sort((a,b)=>b.cost-a.cost)}
+function household(){
+  const rows=hRows(), top=rows[0];
+  const chips=PRESET.map(p=>`<span class="chip" data-add='${p.n}'>${p.n}</span>`).join('');
+  const rowsHtml=rows.map((r,i)=>{const idx=appl.indexOf(appl.find(x=>x===x && x.name===r.name && x.watts===r.watts));return `<div class="row">
+    <span>${r.name}</span>
+    <input type="number" value="${r.watts}" onchange="appl.find(a=>a.name==='${r.name}').watts=+this.value;saveAppl();render()">
+    <input type="number" step="0.5" value="${r.hours}" onchange="appl.find(a=>a.name==='${r.name}').hours=+this.value;saveAppl();render()">
+    <input type="number" value="${r.qty}" onchange="appl.find(a=>a.name==='${r.name}').qty=+this.value;saveAppl();render()">
+    <button onclick="appl=appl.filter(a=>a.name!=='${r.name}');saveAppl();render()">✕</button>
+  </div>`}).join('') || `<p class="mut">—</p>`;
+  const tbl=rows.map((r,i)=>`<tr class="${i===0?'top':''}"><td>${r.name}</td><td>${r.kwh.toFixed(1)} ${t('units')}</td><td>₹${Math.round(r.cost)}</td></tr>`).join('');
+  const totalCost=rows.reduce((s,r)=>s+r.cost,0);
+  return `<a href="#" class="btn">← ${t('back')}</a>
+  <div class="card"><h2>🏠 ${t('home')}</h2>
+    <div>${chips}</div>
+    <div style="margin:10px 0">${rowsHtml}</div>
+    <label><input type="checkbox" ${liveOn?'checked':''} onchange="liveOn=this.checked;localStorage.setItem('ss_live',liveOn);toggleLive()"> ${t('live')}</label>
+    <details style="margin-top:10px"><summary>➕ ${t('custom')}</summary>
+      <div class="row" style="grid-template-columns:1.3fr .7fr .7fr .5fr auto">
+        <input id="cuN" placeholder="${t('name')}"><input id="cuW" type="number" placeholder="${t('watts')}">
+        <input id="cuH" type="number" step="0.5" placeholder="${t('hours')}"><input id="cuQ" type="number" placeholder="${t('qty')}" value="1">
+        <button class="btn pri" onclick="addApplCustom()">${t('addBtn')}</button>
+      </div>
+    </details>
+  </div>
+  <div class="card"><h3>${t('cost')} ${t('month')}: ₹${Math.round(totalCost)}</h3>
+  <table>${tbl}</table>
+  ${top?`<div class="tip">💡 ${t('tipText')({n:top.name,s:Math.round(top.watts*1*top.qty*30/1000*tariff())})}</div>`:''}
+  </div>
+  ${aiPanel()}`;
+}
+function toggleLive(){
+  clearInterval(liveTimer);
+  if(liveOn){liveTimer=setInterval(()=>{appl.forEach(a=>{a.hours=Math.max(0,+(a.hours+(Math.random()-0.5)*0.3).toFixed(2))});saveAppl();if(view==='home')render()},3000)}
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-add]');if(c){const p=PRESET.find(x=>x.n===c.dataset.add);addAppl(p)}});
+function addApplCustom(){
+  const n=$('cuN').value.trim(),w=+$('cuW').value,h=+$('cuH').value,q=+$('cuQ').value||1;
+  if(!n||!w) return toast('—');
+  appl.push({name:n,watts:w,hours:h||1,qty:q});saveAppl();render();
+}
+
+/* ---------- INDUSTRY ---------- */
+const MPRESET=[{n:'Motor A',th:15},{n:'Compressor',th:20},{n:'Conveyor Belt',th:10},{n:'Welding Machine',th:25}];
+let machines=JSON.parse(localStorage.getItem('ss_mach')||'[]');
+let simTimer=null,lastAlert=null;
+function saveMach(){localStorage.setItem('ss_mach',JSON.stringify(machines))}
+function addMach(p){machines.push({name:p.n,th:p.th,r:0,y:0,b:0,status:'normal'});saveMach();render()}
+function simStep(){
+  machines.forEach(m=>{
+    const spike=Math.random()<0.08;
+    m.r=+(m.th*0.6+Math.random()*m.th*(spike?0.9:0.3)).toFixed(1);
+    m.y=+(m.th*0.6+Math.random()*m.th*(spike?0.9:0.3)).toFixed(1);
+    m.b=+(m.th*0.6+Math.random()*m.th*(spike?0.9:0.3)).toFixed(1);
+    const maxc=Math.max(m.r,m.y,m.b), imb=maxc-Math.min(m.r,m.y,m.b);
+    m.status = maxc>m.th ? 'fault' : (imb>m.th*0.35 ? 'warning' : 'normal');
+    if(m.status==='fault' && lastAlert!==m.name){lastAlert=m.name;showAlert(m)}
+  });
+  saveMach();
+  if(view==='industry')render();
+}
+function showAlert(m){
+  $('toast').className='show';$('toast').textContent=t('alertText')(m);
+  const box=$('alertBox');
+  if(box){box.innerHTML=`<div class="alert"><b>⚠ ${t('alert')}: ${m.name}</b><p>${t('alertText')(m)}</p>
+    <div class="msgPrev">${t('msgText')(m)}</div>
+    <button class="btn pri" onclick="toast('${t('notify')} ✓')">${t('notify')}</button></div>`;}
+  setTimeout(()=>$('toast').className='',4000);
+}
+function machRows(){return machines.map(m=>{const avgA=(m.r+m.y+m.b)/3,kw=avgA*230*3*0.85/1000,kwh=kw*8*30,cost=kwh*tariff();return{...m,kwh,cost}}).sort((a,b)=>b.cost-a.cost)}
+function industry(){
+  const rows=machRows(), top=rows[0];
+  const chips=MPRESET.filter(p=>!machines.find(m=>m.name===p.n)).map(p=>`<span class="chip" data-madd='${p.n}'>${p.n}</span>`).join('');
+  const list=rows.map(m=>`<div class="row" style="grid-template-columns:1.2fr 1fr 1fr 1fr auto">
+    <span>${m.name}</span>
+    <span class="ph"><span>R:${m.r}A</span></span>
+    <span class="ph"><span>Y:${m.y}A</span></span>
+    <span class="ph"><span>B:${m.b}A</span></span>
+    <span class="status s-${m.status}">${t(m.status)}</span>
+  </div>`).join('')||'<p class="mut">—</p>';
+  const tbl=rows.map((r,i)=>`<tr class="${i===0?'top':''}"><td>${r.name}</td><td>${r.kwh.toFixed(0)} ${t('units')}</td><td>₹${Math.round(r.cost)}</td><td class="status s-${r.status}">${t(r.status)}</td></tr>`).join('');
+  return `<a href="#" class="btn">← ${t('back')}</a>
+  <div class="card"><h2>🏭 ${t('industry')}</h2>
+    <div>${chips}</div>
+    <div style="margin:10px 0">${list}</div>
+    <small class="mut">${t('live')} · R/Y/B = 3-phase current (A)</small>
+    <details style="margin-top:10px"><summary>➕ ${t('custom')}</summary>
+      <div class="row" style="grid-template-columns:1.3fr 1fr auto">
+        <input id="cmN" placeholder="${t('name')}"><input id="cmT" type="number" placeholder="${t('threshold')}">
+        <button class="btn pri" onclick="addMachCustom()">${t('addBtn')}</button>
+      </div>
+    </details>
+  </div>
+  <div id="alertBox"></div>
+  <div class="card"><h3>${t('cost')} ${t('month')}</h3><table>${tbl}</table>
+  ${top?`<div class="tip">💡 ${t('tipText')({n:top.name,s:Math.round(top.cost*0.15)})}</div>`:''}
+  </div>
+  ${aiPanel()}`;
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-madd]');if(c){const p=MPRESET.find(x=>x.n===c.dataset.madd);addMach(p)}});
+function addMachCustom(){
+  const n=$('cmN').value.trim(),th=+$('cmT').value;
+  if(!n||!th) return toast('—');
+  machines.push({name:n,th,r:0,y:0,b:0,status:'normal'});saveMach();render();
+}
+
+/* ---------- AI AGENT ---------- */
+let aiChat=[],aiBusy=false;
+function aiContext(){
+  if(view==='industry'){const rows=machRows();return{mode:'industrial',currencyINR:true,machines:rows.map(r=>({name:r.name,status:r.status,phaseR:r.r,phaseY:r.y,phaseB:r.b,monthlyCostINR:Math.round(r.cost)}))}}
+  const rows=hRows();return{mode:'household',currencyINR:true,appliances:rows.map(r=>({name:r.name,watts:r.watts,hoursPerDay:r.hours,qty:r.qty,monthlyCostINR:Math.round(r.cost)}))};
+}
+function aiPanel(){
+  const log=aiChat.map(m=>`<div style="margin:6px 0;${m.role==='user'?'text-align:right':''}"><span style="display:inline-block;background:${m.role==='user'?'var(--g)':'var(--bg)'};color:${m.role==='user'?'#fff':'var(--ink)'};padding:7px 11px;border-radius:10px;max-width:85%;font-size:13px;white-space:pre-wrap">${m.text}</span></div>`).join('')
+    || `<p class="mut small" style="font-size:13px">${t('aiWelcome')}</p>`;
+  return `<div class="card"><h3>🤖 ${t('ai')}</h3>
+    <div id="aiLog" style="max-height:220px;overflow-y:auto">${log}${aiBusy?`<p class="mut small">${t('thinking')}</p>`:''}</div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="aiIn" placeholder="${t('aiPh')}" onkeydown="if(event.key==='Enter')sendAi()">
+      <button class="btn pri" onclick="sendAi()" ${aiBusy?'disabled':''}>${t('send')}</button>
+    </div>
+  </div>`;
+}
+async function sendAi(){
+  const inp=$('aiIn'); if(!inp) return; const text=inp.value.trim(); if(!text||aiBusy) return;
+  aiChat.push({role:'user',text}); aiBusy=true; render(); const box=$('aiLog'); if(box) box.scrollTop=box.scrollHeight;
+  let reply=null;
+  try{
+    const s=(window.claude&&window.claude.use)?await window.claude.use('sample'):null;
+    if(s){
+      const r=await s(`You are SparkSense's electricity-saving assistant. Reply in ${LN[lang]} only, short, practical, numbered tips where useful, max ~100 words, Indian Rupees (₹). Data (JSON): ${JSON.stringify(aiContext())}\nUser question: ${text}`,{cache:false});
+      if(r&&r.text) reply=r.text;
+    }
+  }catch(e){}
+  if(!reply){
+    const ctx=aiContext(), items=ctx.appliances||ctx.machines, top=items&&items[0];
+    reply = top ? (t('tipText')({n:top.name,s:Math.round((top.monthlyCostINR||0)*0.15)})+'\n\n'+t('offMode')) : t('offMode');
+  }
+  aiChat.push({role:'assistant',text:reply}); aiBusy=false; render();
+  const box2=$('aiLog'); if(box2) box2.scrollTop=box2.scrollHeight;
+}
+
+function render(){
+  document.documentElement.lang=lang;
+  document.title=t('brand');
+  if(view==='home') $('app').innerHTML=household();
+  else if(view==='industry') $('app').innerHTML=industry();
+  else $('app').innerHTML=hub();
+}
+toggleLive();
+clearInterval(simTimer);simTimer=setInterval(simStep,4000);
+render();
+</script>
+</body>
+</html>
